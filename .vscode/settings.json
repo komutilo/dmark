@@ -15,7 +15,7 @@
   ],
   "eslint.format.enable": true,
   "eslint.options": {
-    "overrideConfigFile": "config/.eslintrc"
+    "overrideConfigFile": "packages/dmark/config/.eslintrc"
   },
   "[terraform]": {
     "editor.formatOnSave": true,
@@ -25,5 +25,8 @@
   },
   "[terraform-vars]": {
     "editor.tabSize": 2
-  }
+  },
+  "cSpell.words": [
+    "dmark"
+  ]
 }
