@@ -8,6 +8,7 @@
     "outDir": "types",
     "allowJs": true,
     "emitDeclarationOnly": true,
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.js"

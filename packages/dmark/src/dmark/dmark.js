@@ -3,7 +3,6 @@
 const fs = require('fs');
 const { resolve: pathResolve } = require('path');
 const yaml = require('js-yaml');
-const rimraf = require('rimraf');
 const fse = require('fs-extra');
 const mkdirp = require('mkdirp');
 const chalk = require('chalk');
@@ -394,22 +393,15 @@ function loadLocalState(config, stackName, stageName) {
   );
   const statePath = pathResolve(pwd, stackFolder, 'terraform.tfstate');
 
-  const copyBackupFunc = () => {
-    if (fs.existsSync(statePathBackup)) {
-      fse.copySync(statePathBackup, statePath, { overwrite: true });
-    }
-  };
-
   if (fs.existsSync(statePath)) {
-    rimraf(statePath, () => {
-      if (fs.existsSync(`${statePath}.backup`)) {
-        rimraf(`${statePath}.backup`, copyBackupFunc);
-      } else {
-        copyBackupFunc();
-      }
-    });
-  } else {
-    copyBackupFunc();
+    fs.rmSync(statePath, { recursive: true, force: true });
+    if (fs.existsSync(`${statePath}.backup`)) {
+      fs.rmSync(`${statePath}.backup`, { recursive: true, force: true });
+    }
+  }
+
+  if (fs.existsSync(statePathBackup)) {
+    fse.copySync(statePathBackup, statePath, { overwrite: true });
   }
 }
 
@@ -426,10 +418,10 @@ function saveLocalState(config, stackName, stageName) {
 
   if (fs.existsSync(statePath)) {
     fse.copySync(statePath, statePathBackup, { overwrite: true });
-    rimraf(statePath, () => {
-      if (fs.existsSync(`${statePath}.backup`))
-        rimraf(`${statePath}.backup`, () => null);
-    });
+    fs.rmSync(statePath, { recursive: true, force: true });
+    if (fs.existsSync(`${statePath}.backup`)) {
+      fs.rmSync(`${statePath}.backup`, { recursive: true, force: true });
+    }
   }
 }
 
@@ -437,7 +429,8 @@ function deleteLockFile(config, stackName) {
   const pwd = pathResolve(process.cwd());
   const stackFolder = getStackFolder(config, stackName);
   const lockFilePath = pathResolve(pwd, stackFolder, '.terraform.lock.hcl');
-  rimraf(lockFilePath, () => console.log(`"${lockFilePath}" removed...`));
+  fs.rmSync(lockFilePath, { recursive: true, force: true });
+  console.log(`"${lockFilePath}" removed...`);
 }
 
 function getStackLabels(config, stackName) {
@@ -568,11 +561,11 @@ async function executeCommand(cmd, config, opts) {
       const vars = getVars(config, stackName, stageName);
       const backendConfig = getBackendConfig(config, stackName, stageName);
       const local = getLocal(config, stackName, stageName);
-      let execInit = [];
       const isLocal = local ? true : false;
       const rest = opts?.rest && Array.isArray(opts?.rest) ? opts.rest : [];
 
       if (!opts?.noInit) {
+        let execInit;
         if (isLocal) {
           execInit = [...vars, runner, `-chdir=${stackFolder}`, 'init'];
         } else {

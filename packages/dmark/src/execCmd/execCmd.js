@@ -36,8 +36,7 @@ async function execCmd(args) {
 
       envSetters[match[1]] = value;
     } else {
-      let cStart = [];
-      cStart = args.slice(i).map((a) => {
+      const cStart = args.slice(i).map((a) => {
         const re = /\\\\|(\\)?'|([\\])(?=[$"\\])/g;
         return a.replace(re, (m) => {
           if (m === '\\\\') return '\\';

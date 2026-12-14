@@ -15,7 +15,7 @@
   ],
   "eslint.format.enable": true,
   "eslint.options": {
-    "overrideConfigFile": "packages/dmark/config/.eslintrc"
+    "overrideConfigFile": "packages/dmark/config/eslint.config.js"
   },
   "[terraform]": {
     "editor.formatOnSave": true,
